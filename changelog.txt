@@ -1,0 +1,121 @@
+SELF PAY ESTIMATE BUILDER - CHANGELOG
+SERVPRO Team Fox
+
+How to read the version: "Version MMDD.YYYY" is the release date. "Build" is a 6 letter/number code made from the file itself, so any change makes a new code. If two copies show the same build code, they are the same file. Newest release is at the top.
+In the builder, click the version at the top right to see this list.
+
+============================================================
+Version 1211.2026 · Build NX7QMD   (released 12/11/2026, update 4)
+============================================================
+New
+- New code flag: when an Xactimate PDF has a line item code the builder has no rule for yet, a yellow box under the upload lists it with its room, its description and the bullet that was used (or "no bullet added" for General lines). Check those bullets before sending and tell Tyler the wording you want so it becomes a rule. Labor minimums never show here.
+
+============================================================
+Version 1211.2026 · Build RMRC5W   (released 12/11/2026, update 3)
+============================================================
+Changes
+- Water Mitigation and Work to Date templates: the large heading on page 2 now reads "Please note the following important information regarding your project" (was "...regarding your remediation"). Mold keeps the remediation wording.
+
+============================================================
+Version 1211.2026 · Build DZFEU5   (released 12/11/2026, update 2)
+============================================================
+Fixes
+- Privacy: the Water and Work to Date templates still had an old customer's name and address in their sample "Prepared For" block. They now hold blank placeholders. (Every estimate always replaced that block, so no customer saw it, but it was stored inside the page.)
+- The builder's source files, build script and tests are now saved in the GitHub repo (src folder) so updates can continue in any future session. Training PDFs and customer files are kept out.
+
+============================================================
+Version 1211.2026 · Build DCKQZE   (released 12/11/2026)
+============================================================
+New
+- Now online at one link (GitHub Pages), so everyone always has the latest version. Hidden from search engines.
+- Installable: in Chrome or Edge click the Install icon in the address bar to get a desktop icon and its own window. Works offline with the last version it loaded.
+- "A newer version is available" banner: shows on an old downloaded copy or an out-of-date window, with a link or an Update now button. Only the version number is checked; no job information is sent anywhere.
+
+============================================================
+Version 1210.2026 · Build TUKAV7   (released 12/10/2026, update 5)
+============================================================
+Fixes (from a third independent code review)
+- Work days: a value under 1 (like 0.4) no longer slips through and leaves the template's old sample days. Whole days 1 to 99 only.
+- GC and ODOR job numbers are never treated as mold, even if the project type mentions Suspect Microbial / Specialty Cleaning (the mold question no longer blocks the download).
+- Word files no longer carry a link to an employee's local template file (C:\Users\...), so Word won't hunt for it when opening on another PC.
+- Filling from a typed draft clears the old "Matches Xactimate" box from a previous PDF.
+- A bad PDF no longer hides the check box of the job still on screen.
+- Typed drafts round work days the same way the screen does.
+
+============================================================
+Version 1210.2026 · Build SAB3BP   (released 12/10/2026, update 4)
+============================================================
+New
+- Work days field (required) under the project details. The estimator enters how many days the crew will work; the timeline line "We estimate that we will continue to work for __ days" fills in automatically as one day less to three days more (3 -> 2-6, 5 -> 4-8, 1 -> 1-4). Download is blocked until it is filled in.
+- Applies to Water, Mold, SMG, Work to Date and General Cleaning. Biohazard and HVAC have no work-days line, so the field is optional there.
+- Typed drafts can include "Work days: 3".
+- Fixed the stray space in "days ." on the Water and Work to Date templates.
+
+============================================================
+Version 1210.2026 · Build GQAZ2Y   (released 12/10/2026, update 3)
+============================================================
+New
+- General Cleaning template (from "Limited to Cleaning"), for general cleaning, specialty cleaning and odor removal. All mold, remediation, IEP and clearance-test language was rewritten for cleaning and deodorization. Picked automatically when the job number ends in GC or ODOR (like WTR, SEW, MLD), or the project type says General Cleaning / Odor Removal. Also in the Template menu.
+
+Fixes (from a second independent code review)
+- The mold "testing performed?" question no longer shows on water jobs (clicking it could switch a water job to the SMG template).
+- The green "Matches Xactimate" check now updates as you edit costs, so it can't show a stale match.
+- A bad or unreadable PDF no longer wipes the settings of the job already on screen.
+- Odd hidden characters pasted from Word/Excel are stripped so Word always opens the file.
+- Negative amounts print as -$50.00; no discount is applied to a zero or credit total.
+- Work to Date and Soda Blasting lines no longer add extra bullets to General Project Items.
+- Xactimate totals lines with extra columns (O&P, depreciation) are read correctly.
+- Typed drafts: discount written as ($106.63) or (10%) is read; "Discount terms and conditions" no longer resets the discount; "Project Notes:" is no longer read as the project number; a dollar discount comes out to the exact amount.
+- A refresh keeps your template choice and blank costs stay blank (so the "missing a cost" warning still shows).
+- Cancelling "Upload another template" puts the menu back; Start over also resets the tax rate.
+- Downloaded Word files list "SERVPRO Team Fox" as the author instead of a person's name.
+
+============================================================
+Version 1210.2026 · Build CDXQES   (released 12/10/2026, same-day fix update)
+============================================================
+Fixes (from an independent code review)
+- Money rounding: half cents now always round up. Before, some amounts came out a penny short (e.g. tax on $1,052.00 showed $69.69 instead of $69.70).
+- Each section cost is rounded to cents before adding up, so the rows always match the subtotal.
+- North office: the letterhead swap no longer touches the customer's own address (a customer in Millstone stayed Millstone).
+- Start over and loading a new PDF now reset the template back to Auto, the discount to 0, the mold testing answer and old messages.
+- Customer info is no longer kept after the browser tab is closed, so the next person on a shared PC starts clean. A page refresh still keeps your work.
+- Typed drafts: "Discounted Total" is no longer read as a discount; "Self-Pay Discount: 10%" is recognized; a dollar discount converts correctly.
+- Xactimate estimates with an O&P column: tax is read from the correct column.
+- Fill button can no longer get stuck after an error.
+- Offline file no longer tries to load a web font; the PDF is released from memory after reading.
+
+============================================================
+Version 1210.2026 · Build 32CMKP   (released 12/10/2026)
+============================================================
+New
+- Standalone team version: one HTML file that works with no Claude, no internet and no admin setup. Download the Word estimate, then save it to the customer's job folder.
+- Office slide switch (Freehold / North). North uses the Waldwick letterhead: SERVPRO of Northwest Bergen #12184, SERVPRO of NW Rockland #12185, 151 Crescent Ave., Waldwick, NJ 07463, 201-236-2400, officeNW@servproteamfox.com, NJ HIC# 13VH13269900, NY HIC# H-24-250. Every other mention of the Freehold/Middletown/Jersey City offices reads "SERVPRO of NW Bergen". The switch remembers the last office used.
+- North office: any Kaivac bullet reads "Pressure washing of floor area".
+- Version and build code shown at the top right. Click it to see this changelog.
+- Saved file name is now "[Job Number] Estimate.docx".
+
+Bullet rules added or changed
+- Per-LF drywall cuts (WTRDRYWLF, WTRDRYWLS, WTRDRYW4, WTRDRYW4S): "Remove affected drywall up to [height from the line item]', including insulation if present". Replaces "Flood cut lower drywall up to 2'".
+- Insulation vs drywall uses the real cut height (LF x height) to decide one combined bullet or a separate "Remove affected insulation".
+- CLNUL: "Single pass wipe down of exposed affected framing and subfloor".
+- CLNSTD: "Single pass wipe down of exposed affected framing" (never mentions the floor).
+- WTRPATCHJ: never its own bullet (assumed in "Remove affected drywall").
+- Kaivac bullet only for WTRFLCLN, or a line that names the Kaivac itself (bid item).
+- CLNF-: "Single pass wipe down of affected floor surfaces". CLN PWASH: "Pressure wash affected surfaces".
+- Cove base removal and glued down carpet removal are each their own bullet.
+- Room order: baseboard/cove base removal first in demo; floor removal right above cleaning; "Remove vapor barrier" sorts with demo; installing vapor barrier/lime goes last.
+- Soda blasting: lines under a level with soda blasting go in their own "Soda Blasting Add-on" category.
+
+Fixes
+- Job folder lookup (Claude version only) reads the 2026 folders directly instead of relying on search.
+
+============================================================
+Before 12/10/2026 (Claude version only, no version numbers yet)
+============================================================
+- Reads Xactimate rough draft PDFs; totals tie out to the Xactimate Line Item Total.
+- All templates built in: Water, Mold, SMG, Biohazard, HVAC, Work to Date.
+- Self-pay discount as a %; at 0% the discount line and terms are removed.
+- Mold testing option: Microbial Remediation (tested) vs Suspect Microbial Remediation/Specialty Cleaning.
+- "Room Scopes" everywhere; terms page break fix; invoice total filled on Direction of Payment.
+- HVAC note on mold/SMG lists turning the system off or sealing the registers.
+- Bullet rules: containment, contents, HEPA/wipe-down/anti-microbial CALC wording (W/C/F, contained area, F+PF), plurals, equipment counts, muck out, 1-2 pass heavy floor cleaning, equipment monitoring setup & takedown, cleaning above anti-microbial and below demo.

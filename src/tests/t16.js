@@ -1,0 +1,5 @@
+global.window={};require('../app/template.js');const T=global.window.TEMPLATES;delete global.window;const JSZip=require('jszip');const E=require('../app/engine.js');
+(async()=>{for(const k of Object.keys(T)){const d={customer:{name:'A',address1:'1',address2:'2'},projectNumber:'1',projectType:'x',sections:[{kind:'room',title:'R',cost:100,items:['a']}],taxRate:6.625,discount:{type:'percent',value:0},workDays:3};
+const r=await E.fill(Buffer.from(T[k].b64,'base64'),d,JSZip);const z=await JSZip.loadAsync(r.file);const rel=await z.file('word/_rels/settings.xml.rels')?.async('string');const st=await z.file('word/settings.xml').async('string');
+console.log(k,'| local path:',/TylerFox|file:\/\/\//.test(rel||''),'| attachedTemplate:',/attachedTemplate/.test(st),'| rel ids in settings resolve:',[...st.matchAll(/r:id="([^"]+)"/g)].every(m=>(rel||'').includes('Id="'+m[1]+'"')));}
+console.log(E.workDaysRange(0.4),'|',E.workDaysRange(100),'|',E.quickParse('A\nWork days: 2.5\nK $1.00').workDays);})();

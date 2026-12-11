@@ -1,0 +1,3 @@
+global.window={};require('../app/template.js');const T=global.window.TEMPLATES;delete global.window;const JSZip=require('jszip');const E=require('../app/engine.js');
+(async()=>{for(const k of Object.keys(T))for(const n of [3,1]){const d={customer:{name:'A',address1:'1',address2:'2'},projectNumber:'1',projectType:'x',sections:[{kind:'room',title:'R',cost:100,items:['a']}],taxRate:6.625,discount:{type:'percent',value:0},workDays:n};
+const r=await E.fill(Buffer.from(T[k].b64,'base64'),d,JSZip);const x=await (await JSZip.loadAsync(r.file)).file('word/document.xml').async('string');const t=x.replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'');const m=t.match(/continue to work for[^\n]{0,30}/);console.log(k,n,m?JSON.stringify(m[0]):'(no line)');}})();

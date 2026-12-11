@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self Pay Estimate Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shop tool, calm and direct, built for crew leads and office staff.
+   IDEA: the estimate itself. The right side looks like the printed SERVPRO estimate page.
+   PICTURE: a live paper preview of the estimate with the total large at the bottom.
+   COLOUR and TYPE: SERVPRO orange accent, the template's slate table header, white paper. Figtree.
+   LAYOUT: draft + editor on the left, live estimate paper on the right; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#15191d);--card:light-dark(#fff,#1f252b);--ink:light-dark(#1b2127,#e9edf1);--mute:light-dark(#5d6873,#9aa6b1);--line:light-dark(#d5dade,#323a42);--slate:#343e48;--org:#f26f21;--orgd:#c9530f;--gray:light-dark(#d4d4d4,#3a434c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+input,textarea,select,button{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.ver{cursor:pointer;font-family:inherit;}
+.ver:hover{background:rgba(255,255,255,.22)}
+#clogDlg{max-width:min(760px,94vw);width:100%;max-height:85vh;border:1px solid var(--line);border-radius:12px;padding:0;background:var(--card);color:var(--ink)}
+#clogDlg::backdrop{background:rgba(0,0,0,.45)}
+.clogHead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+#clogText{margin:0;padding:14px 16px;white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto;max-height:calc(85vh - 60px)}
+.ver{margin-left:auto;align-self:flex-start;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.top{background:var(--slate);color:#fff;padding:18px max(4vw,16px);display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-bottom:5px solid var(--org)}
+.top h1{font-size:clamp(24px,3.2vw,34px);font-weight:800}
+.top p{margin:2px 0 0;color:#c8d0d8;font-size:15px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px max(4vw,16px) 60px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card+.card{margin-top:16px}
+.card h2{font-size:19px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--org);color:#fff;font-size:15px;flex:none}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#161b20);min-height:44px}
+textarea{resize:vertical}
+#draft{min-height:190px;font-size:15px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--org);border-color:var(--org);color:#fff}
+.btn.pri:hover{background:var(--orgd)}
+.btn:disabled{opacity:.55;cursor:wait}
+.msg{font-size:14px;margin-top:10px;min-height:1.4em}
+.msg.err{color:#c62828}.msg.ok{color:light-dark(#2e7d32,#7bd17f)}
+.mold{margin-top:14px;border:1px solid var(--org);border-radius:10px;padding:12px;display:grid;gap:8px;background:light-dark(#fff7f2,#2a2119)}
+.mold.need{box-shadow:0 0 0 3px rgba(242,111,33,.35)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;padding:8px}
+.seg button[aria-checked=true]{background:var(--slate);border-color:var(--slate);color:#fff}
+@media(max-width:420px){.seg{grid-template-columns:1fr}}
+.drop{display:grid;gap:2px;place-items:center;text-align:center;border:2px dashed var(--org);border-radius:10px;padding:18px 12px;background:light-dark(#fff7f2,#2a2119);cursor:pointer;font-weight:400;font-size:15px;margin:0 0 6px}
+.drop b{font-size:17px;color:var(--orgd)}.drop span{color:var(--mute);font-size:14px}
+.drop.over{background:light-dark(#ffe9dc,#3a2a1c)}
+.chk{border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
+.chk.good{background:light-dark(#e8f5e9,#173020);border:1px solid #7bc47f}
+.oswitch{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:999px;padding:3px;background:light-dark(#eef0f2,#161b20);margin-bottom:14px}
+.oswitch input{position:absolute;opacity:0;pointer-events:none}
+.oswitch label{position:relative;z-index:1;display:block;text-align:center;margin:0;padding:9px 6px;cursor:pointer;font-weight:600;border-radius:999px;transition:color .2s;color:var(--ink)}
+.oswitch input:checked+label{color:#fff}
+.oswitch input:focus-visible+label{outline:2px solid var(--org);outline-offset:2px}
+.oswitch .knob{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);background:var(--org);border-radius:999px;transition:transform .2s ease}
+#offNw:checked~.knob{transform:translateX(100%)}
+@media (prefers-reduced-motion:reduce){.oswitch .knob,.oswitch label{transition:none}}
+[hidden]{display:none!important}
+.updBar{background:#fff4e5;color:#5a3300;border-bottom:1px solid #f0c890;padding:8px 16px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.updBar a,.updBar button{font:inherit;font-weight:600}
+.chk.bad{background:light-dark(#fff4e5,#3a2a14);border:1px solid #f2b26b}
+</style>
+<div class="updBar" id="updBar" hidden role="status"></div>
+<header class="top">
+  <div><h1>Self Pay Estimate Builder</h1><p>SERVPRO Team Fox · upload the Xactimate PDF or paste a draft, check it, download the Word estimate</p></div>
+  <button type="button" class="ver" id="ver" title="See what changed in each version">Version 1210.2026</button>
+  <dialog id="clogDlg" aria-labelledby="clogTitle"><div class="clogHead"><b id="clogTitle">What's new</b><button type="button" class="mini" id="clogClose" aria-label="Close">Close</button></div><pre id="clogText">Changelog: see Self Pay Estimate Builder Changelog.txt in Tyler's Work Folder.</pre></dialog>
+</header>
+<main class="wrap">
+<section>
+  <div class="card">
+    <h2><span class="num">1</span>Load the draft</h2>
+    <p class="hint">Upload the Xactimate rough draft PDF, or paste a typed draft below.</p>
+    <label class="drop" id="drop" for="pdfIn"><input type="file" id="pdfIn" accept="application/pdf,.pdf" hidden><b>Upload Xactimate PDF</b><span>Tap to choose, or drop the file here</span></label>
+    <label for="draft">Or paste a typed draft</label>
+    <textarea id="draft" placeholder="John Smith&#10;12 Oak Lane&#10;Freehold, NJ 07728&#10;Project # 2612-123456WTR&#10;Project Type: Water Mitigation Services&#10;&#10;General Project Items $850.00&#10;- Personal Protective Equipment&#10;- Equipment Monitoring&#10;&#10;Kitchen $2,140.50&#10;- Air Movers&#10;- Dehumidifier"></textarea>
+    <div class="btns">
+      <button class="btn pri" id="fillBtn" type="button">Fill estimate from draft</button>
+      <button class="btn" id="clearBtn" type="button">Start over</button>
+    </div>
+    <div class="msg" id="fillMsg" role="status"></div>
+    <div class="warn" id="newBox" hidden></div>
+    <div class="chk" id="chk" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Check the details</h2>
+    <p class="hint">Everything here is editable. Totals update as you type.</p>
+    <label id="offLbl">Office</label>
+    <div class="oswitch" role="radiogroup" aria-labelledby="offLbl">
+      <input type="radio" name="off" id="offFh" value="fh" checked><label for="offFh">Freehold</label>
+      <input type="radio" name="off" id="offNw" value="nw"><label for="offNw">North (Waldwick)</label>
+      <span class="knob" aria-hidden="true"></span>
+    </div>
+    <label for="tplSel">Template</label>
+    <select id="tplSel">
+      <option value="auto">Auto: match the project type</option>
+      <option value="water">Water Mitigation</option>
+      <option value="mold">Mold Remediation (testing performed)</option>
+      <option value="smg">SMG Remediation (no testing)</option>
+      <option value="bio">Biohazard</option>
+      <option value="hvac">HVAC &amp; Duct Cleaning</option>
+      <option value="wtd">Work to Date &amp; Additional Services</option>
+      <option value="gc">General Cleaning (specialty cleaning, odor removal)</option>
+      <option value="upload">Upload another template…</option>
+    </select>
+    <input type="file" id="tplFile" accept=".docx,.dotx" hidden>
+    <p class="hint" id="tplNote" style="margin-top:6px"></p>
+    <label for="cName">Customer name</label><input id="cName" autocomplete="off">
+    <div class="row">
+      <div><label for="cA1">Street address</label><input id="cA1" autocomplete="off"></div>
+      <div><label for="cA2">City, State ZIP</label><input id="cA2" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="pNum">Project #</label><input id="pNum" autocomplete="off"></div>
+      <div><label for="pType">Project type</label><input id="pType" list="types" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="wDays">Work days <span style="color:var(--org)">(required)</span></label><input id="wDays" type="number" min="1" max="99" step="1" inputmode="numeric" placeholder="e.g. 3" autocomplete="off"></div>
+      <div><p class="hint" id="wDaysNote" style="margin-top:30px">How many days the crew will work. The estimate shows a range from one day less to three days more.</p></div>
+    </div>
+    <datalist id="types">
+      <option value="General Cleaning Services"><option value="Specialty Cleaning &amp; Odor Removal"><option value="Water Mitigation Services"><option value="Water/Sewage Mitigation Services"><option value="Microbial Remediation"><option value="Suspect Microbial Remediation/Specialty Cleaning"><option value="Biohazard/Trauma Cleaning Services"><option value="HVAC & Duct Cleaning Services"><option value="Cleaning Services">
+    </datalist>
+    <div class="mold" id="moldBox" hidden>
+      <b>Mold job: was testing performed?</b>
+      <div class="seg" role="radiogroup" aria-label="Testing performed">
+        <button type="button" role="radio" aria-checked="false" id="mYes">Yes, testing performed</button>
+        <button type="button" role="radio" aria-checked="false" id="mNo">No testing</button>
+      </div>
+      <span class="hint" id="moldNote" style="margin:0">Pick one. It sets the project type.</span>
+    </div>
+  </div>
+
+<style>
+.sec{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;background:light-dark(#fafbfc,#1a2025)}
+.sec.room{border-left:5px solid var(--slate)}.sec.general{border-left:5px solid var(--org)}.sec.wtd{border-left:5px solid #2e7d32}
+.sec .note{margin-top:8px;font-size:15px;min-height:40px}
+.tb td.nt{font-size:12.5px;color:#444;text-align:left!important;white-space:normal!important}
+.sech{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:end}
+.sec select{max-width:150px}
+.sect{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:700;color:var(--mute)}
+.mini{min-height:40px;min-width:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px}
+.sec textarea{min-height:96px;font-size:15px}
+.money{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.sech{grid-template-columns:minmax(0,1fr) 110px}}
+</style>
+  <div class="card">
+    <h2><span class="num">3</span>Sections and rooms</h2>
+    <p class="hint">Work to Date goes first, then General, then rooms. Adding a Work to Date section switches to the Work to Date template. One bullet per line.</p>
+    <div id="secs"></div>
+    <div class="btns">
+      <button class="btn" type="button" id="addWtd">+ Work to Date</button>
+      <button class="btn" type="button" id="addGen">+ General section</button>
+      <button class="btn" type="button" id="addRoom">+ Room</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label for="tax">Tax rate %</label><input id="tax" type="number" step="0.001" inputmode="decimal" value="6.625"></div>
+      <div><label for="dVal">Self-pay discount %</label><input id="dVal" type="number" step="0.01" min="0" max="100" inputmode="decimal" value="0"></div>
+    </div>
+    <p class="hint" style="margin-top:8px">At 0%, the discount line and the discount terms are left out of the estimate.</p>
+  </div>
+</section>
+
+<style>
+.side{position:sticky;top:16px}
+@media(max-width:900px){.side{position:static}}
+.paper{background:#fff;color:#1b2127;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 30px rgba(20,30,40,.18);padding:26px 24px 22px;font-size:14px}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid var(--org);padding-bottom:12px;margin-bottom:12px}
+.logo{font-weight:800;font-size:22px;color:var(--org);letter-spacing:.5px}
+.logo small{display:block;color:#333;font-size:13px;font-weight:600;letter-spacing:0}
+.pf{text-align:right;font-size:13.5px}.pf b{display:block}
+.pt{margin:6px 0 10px}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.tb th{background:var(--slate);color:#fff;text-align:left;padding:6px 8px;font-size:15px}
+.tb th:last-child,.tb td:last-child{text-align:right;white-space:nowrap}
+.tb td{border:1px solid #c8cdd2;padding:4px 8px;vertical-align:top}
+.tb tr.t td{background:#d4d4d4}
+.tb ul{margin:2px 0;padding-left:20px}
+.tot{margin-top:10px;text-align:right;font-variant-numeric:tabular-nums}
+.tot div{padding:1px 0}
+.grand{border-top:2px solid var(--org);margin-top:6px;padding-top:6px;font-size:clamp(26px,3.4vw,34px);font-weight:800;line-height:1.1}
+.grand span{font-size:15px;font-weight:700;color:#5d6873;margin-right:8px}
+.empty{color:#8a949e;text-align:center;padding:22px 8px}
+.dl{margin-top:16px}
+.dl .btn.pri{width:100%;font-size:17px;min-height:52px}
+.dl .btn#dlBtn{min-height:48px}
+.office{margin-top:10px}
+.pick{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);display:grid;gap:8px}
+.pick b{font-size:15px}
+.pick label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;padding:8px;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.pick label:has(input:checked){border-color:var(--org);background:light-dark(#fff7f2,#2a2119)}
+.pick input[type=radio]{width:20px;min-height:20px;margin-top:2px;flex:none}
+.pick small{display:block;color:var(--mute);font-size:13px}
+.pick .row2{display:flex;gap:8px;flex-wrap:wrap}
+.pick .row2 .btn{width:auto;flex:1;min-height:44px;font-size:16px}
+.msg a{color:var(--orgd);font-weight:600}
+.newlist{margin:6px 0 0;padding-left:20px}.newlist li{margin:3px 0}.newlist code{font-weight:600}
+.warn{background:light-dark(#fff4e5,#3a2a14);border:1px solid #f2b26b;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+</style>
+<aside class="side">
+  <div class="paper" aria-label="Estimate preview">
+    <div class="ph">
+      <div class="logo">SERVPRO<small>Team Fox</small></div>
+      <div class="pf"><b>Prepared For</b><span id="vName">Customer name</span><br><span id="vA1"></span><br><span id="vA2"></span><b style="margin-top:8px">Project #</b><span id="vNum">—</span></div>
+    </div>
+    <div class="pt"><b>Project Type:</b> <span id="vType"></span></div>
+    <table class="tb"><thead><tr><th>Description</th><th>Cost</th></tr></thead><tbody id="vRows"></tbody></table>
+    <div class="tot">
+      <div>Subtotal: <span id="vSub">$0.00</span></div>
+      <div id="vDiscRow" hidden>Self-Pay Discount (<span id="vPct"></span>%)*: <span id="vDisc"></span></div>
+      <div>Tax (<span id="vRate">6.625</span>%): <span id="vTax">$0.00</span></div>
+      <div id="vTotRow" hidden><b>Total:</b> <span id="vTot2"></span></div>
+      <div id="vPostDisc" hidden>Self-Pay Discount*: <span id="vDisc2"></span></div>
+      <div class="grand"><span id="vGrandLbl">Total</span><output id="vTotal">$0.00</output></div>
+    </div>
+    <p id="vTerms" hidden style="font-size:12px;color:#5d6873;margin:12px 0 0"><b>*Discount Terms and Conditions</b> are included in the estimate.</p>
+  </div>
+  <div class="dl">
+    <button class="btn pri" id="saveBtn" type="button" hidden>Save to job folder</button>
+    <div class="office" id="officeRow" hidden>
+      <label for="office">Office</label>
+      <select id="office"><option value="fh">Freehold (Team Fox)</option><option value="nw">Northwest Bergen (Waldwick)</option></select>
+    </div>
+    <div class="pick" id="pickBox" hidden></div>
+    <div class="msg" id="saveMsg" role="status"></div>
+    <button class="btn" id="dlBtn" type="button" style="width:100%;margin-top:10px">Download Word estimate (.docx)</button>
+    <div class="msg" id="dlMsg" role="status"></div>
+    <div class="warn" id="warnBox" hidden></div>
+  </div>
+</aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="engine.js"></script>
+<script src="xact.js"></script>
+<script src="template.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const E = window.SelfPayEngine;
+let sections = [];
+const XR=window.XactRules;
+let chkState=null; // {target,count,extra}: re-checked on every edit so the green "Matches" box never goes stale
+let xactInfo=null; // {pre,tax,total} from the Xactimate summary, used for exact tax
+let moldTesting = null; // null = not answered, true/false
+const MOLD_YES='Microbial Remediation', MOLD_NO='Suspect Microbial Remediation/Specialty Cleaning';
+const isMold=()=>!/(GC|ODOR)\s*$/i.test($('pNum').value.trim()) && (/mold|microbial|\bsmg\b/i.test($('pType').value)||/(MLD|SMG|MOLD)\s*$/i.test($('pNum').value.trim()));
+function setMold(v){ moldTesting=v; if(v===true)$('pType').value=MOLD_YES; if(v===false)$('pType').value=MOLD_NO; update(); }
+let customTpl = null, customName = '';
+
+function blankSec(kind){ return {kind, title: kind==='general' ? 'General Project Items' : kind==='wtd' ? 'Work to Date' : '', cost: '', items: [], note: ''}; }
+
+function renderSecs(){
+  const box = $('secs'); box.textContent = '';
+  if(!sections.length){ const p=document.createElement('p'); p.className='hint'; p.textContent='No sections yet. Fill from a draft or add one below.'; box.append(p); }
+  sections.forEach((s,i)=>{
+    const d=document.createElement('div'); d.className='sec '+s.kind;
+    const top=document.createElement('div'); top.className='sect';
+    const sel=document.createElement('select'); sel.setAttribute('aria-label','Section type');
+    [['wtd','Work to Date'],['general','General'],['room','Room']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});
+    sel.value=s.kind; sel.onchange=()=>{s.kind=sel.value; sortSecs(); renderSecs(); update();};
+    const ctr=document.createElement('div'); ctr.style.display='flex'; ctr.style.gap='6px';
+    [['↑','Move up',-1],['↓','Move down',1]].forEach(([t,l,dir])=>{const b=document.createElement('button');b.type='button';b.className='mini';b.textContent=t;b.setAttribute('aria-label',l);b.onclick=()=>{const j=i+dir;if(j<0||j>=sections.length)return;[sections[i],sections[j]]=[sections[j],sections[i]];sortSecs();renderSecs();update();};ctr.append(b)});
+    const del=document.createElement('button');del.type='button';del.className='mini';del.textContent='Remove';del.onclick=()=>{sections.splice(i,1);renderSecs();update();};
+    ctr.append(del); top.append(sel,ctr);
+    const h=document.createElement('div'); h.className='sech';
+    const t=document.createElement('input'); t.value=s.title; t.placeholder=s.kind==='room'?'Room name':'Section name'; t.setAttribute('aria-label','Section name'); t.oninput=()=>{s.title=t.value;update();};
+    const c=document.createElement('input'); c.className='money'; c.inputMode='decimal'; c.placeholder='$0.00'; c.setAttribute('aria-label','Cost'); c.value=s.cost===''||s.cost==null?'':s.cost;
+    c.oninput=()=>{s.cost=c.value.replace(/[$,\s]/g,'');update();};
+    h.append(t,c);
+    const ta=document.createElement('textarea'); ta.placeholder='One bullet per line'; ta.setAttribute('aria-label','Bullet items'); ta.value=(s.items||[]).join('\n');
+    ta.oninput=()=>{s.auto=false;s.items=ta.value.split('\n').map(x=>x.replace(/^\s*[-•*·–]\s*/,'').trim()).filter(Boolean);update();};
+    const nt=document.createElement('input'); nt.className='note'; nt.placeholder='Note for the right column (optional)'; nt.setAttribute('aria-label','Note'); nt.value=s.note||'';
+    nt.oninput=()=>{s.note=nt.value;update();};
+    d.append(top,h,ta,nt); box.append(d);
+  });
+}
+// ---------- Templates ----------
+const TPL_KEYS=['water','mold','smg','bio','hvac','wtd','gc'];
+let customStyle='pre';
+function autoTpl(){
+  const t=$('pType').value;
+  if(sections.some(s=>s.kind==='wtd')) return 'wtd';
+  // General Cleaning: job number ends in GC or ODOR (like WTR, SEW, MLD), or the project type says so
+  if(/(GC|ODOR)\s*$/i.test($('pNum').value) || /general cleaning|odor removal|deodoriz/i.test(t)) return 'gc';
+  if(/suspect|smg|specialty cleaning/i.test(t)) return 'smg';
+  if(/microbial|mold/i.test(t)) return 'mold';
+  if(/bio|trauma|crime/i.test(t)) return 'bio';
+  if(/hvac|duct/i.test(t)) return 'hvac';
+  return 'water';
+}
+function curTpl(){ const v=$('tplSel').value; if(v==='custom') return 'custom'; return TPL_KEYS.includes(v)?v:autoTpl(); }
+function curStyle(){ const k=curTpl(); return k==='custom'?customStyle:(window.TEMPLATES[k]?.style||'pre'); }
+function tplName(){ const k=curTpl(); return k==='custom'?customName:window.TEMPLATES[k].name; }
+
+function sortSecs(){ const o={wtd:0,general:1,room:2}; sections = sections.map((s,i)=>[s,i]).sort((a,b)=>(o[a[0].kind]-o[b[0].kind])||(a[1]-b[1])).map(x=>x[0]); }
+
+$('ver').onclick=()=>{ const d=$('clogDlg'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); };
+$('clogClose').onclick=()=>$('clogDlg').close();
+$('clogDlg').addEventListener('click',e=>{ if(e.target===$('clogDlg')) $('clogDlg').close(); });
+// Team version: check for a newer build (version number only, no job data is sent) and register the offline app worker
+(function(){
+  const B=window.SPE_BUILD, SITE='https://tfox3578.github.io/teamfox-estimate-builder/'; if(!B) return;
+  const online=/^https?:$/.test(location.protocol);
+  if(online&&'serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
+  const url=(online?'':SITE)+'version.json?t='+Date.now();
+  fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+    if(!v||!v.build||v.build===B) return;
+    const bar=$('updBar'); bar.textContent='';
+    const t=document.createElement('span'); t.textContent=`A newer version is available (Version ${v.version} · Build ${v.build}).`;
+    bar.append(t);
+    if(online){ const b=document.createElement('button'); b.type='button'; b.textContent='Update now'; b.onclick=()=>location.reload(); bar.append(b); }
+    else { const a=document.createElement('a'); a.href=SITE; a.target='_blank'; a.rel='noopener'; a.textContent='Open the latest version'; bar.append(a); }
+    bar.hidden=false;
+  }).catch(()=>{});
+})();
+function curOffice(){ const r=document.querySelector('input[name=off]:checked'); return r?r.value:'fh'; }
+function collect(){
+  return {
+    customer:{name:$('cName').value.trim(),address1:$('cA1').value.trim(),address2:$('cA2').value.trim()},
+    projectNumber:$('pNum').value.trim(), projectType:$('pType').value.trim(),
+    sections: sections.map(s=>({...s, cost: s.cost===''?'':Number(s.cost)})),
+    taxRate: $('tax').value===''?6.625:Number($('tax').value),
+    discount: {type:'percent', value: Math.max(0,Number($('dVal').value)||0)},
+    moldTesting,
+    workDays: wDaysVal()||'',
+    xact: xactInfo,
+    office: curOffice()
+  };
+}
+
+const DAYS_TPL=['water','mold','smg','wtd','gc']; // templates with the "continue to work for __ days" line
+function needsDays(){ return DAYS_TPL.includes(curTpl()); }
+function wDaysVal(){ const n=Math.round(Number($('wDays').value)); return $('wDays').value!==''&&n>=1&&n<=99?n:0; } // whole days 1-99, else 0
+function daysNote(){ const n=wDaysVal(); const el=$('wDaysNote'); if(!el) return;
+  el.textContent = !needsDays() ? 'This template has no work-days line, so this is optional.' : n>0 ? `The estimate will say: we will continue to work for ${E.workDaysRange(n)} days.` : 'How many days the crew will work. The estimate shows a range from one day less to three days more.'; }
+function update(){
+  try{ daysNote(); }catch(e){}
+  if(chkState&&xactInfo){ try{ renderCheck(); }catch(e){} }
+  const before=JSON.stringify(sections.map(s=>s.items));
+  refreshGeneral();
+  if(JSON.stringify(sections.map(s=>s.items))!==before) renderSecs();
+  const d=collect(), style=curStyle(), t=E.calc(d,style);
+  $('tplNote').textContent=($('tplSel').value==='auto'?'Using: ':'Template: ')+tplName()+' template';
+  const mold=isMold(); $('moldBox').hidden=!mold; if(!mold) moldTesting=null;
+  $('mYes').setAttribute('aria-checked',moldTesting===true); $('mNo').setAttribute('aria-checked',moldTesting===false);
+  $('moldNote').textContent=moldTesting===true?'Project type: '+MOLD_YES+' · Mold Remediation template':moldTesting===false?'Project type: '+MOLD_NO+' · SMG Remediation template':'Pick one. It sets the project type and template.';
+  $('moldBox').classList.toggle('need',mold&&moldTesting==null);
+  $('vName').textContent=d.customer.name||'Customer name';
+  $('vA1').textContent=d.customer.address1; $('vA2').textContent=d.customer.address2;
+  $('vNum').textContent=d.projectNumber||'—'; $('vType').textContent=d.projectType;
+  const tb=$('vRows'); tb.textContent='';
+  const add=(cls,cells)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;cells.forEach(c=>tr.append(c));tb.append(tr);};
+  const td=(txt)=>{const x=document.createElement('td');x.textContent=txt;return x;};
+  const wtds=d.sections.filter(s=>s.kind==='wtd'), gens=d.sections.filter(s=>s.kind==='general'), rooms=d.sections.filter(s=>s.kind==='room');
+  const one=s=>{add('t',[td(s.title||'(untitled)'),td(E.money(s.cost))]); const l=document.createElement('td'); if(s.items.length){const ul=document.createElement('ul');[...new Set(s.items.map(i=>E.officeBullet(i,curOffice())))].forEach(i=>{const li=document.createElement('li');li.textContent=i;ul.append(li)});l.append(ul);} const r=td(s.note||''); r.className='nt'; add('',[l,r]);};
+  const hdr=txt=>{const tr=document.createElement('tr');const a=document.createElement('th');a.textContent=txt;const b=document.createElement('th');b.textContent='Cost';tr.append(a,b);tb.append(tr);};
+  if(curTpl()==='wtd'){ wtds.forEach(one); if(gens.length||rooms.length){hdr('Recommended Add. Services'); gens.forEach(one); rooms.forEach(one);} }
+  else { wtds.concat(gens).forEach(one); if(rooms.length){hdr('Room Scopes');rooms.forEach(one);} }
+  if(!d.sections.length){const tr=document.createElement('tr');const c=document.createElement('td');c.colSpan=2;c.className='empty';c.textContent='Sections and rooms show up here.';tr.append(c);tb.append(tr);}
+  const post=style==='post', has=t.discount>0;
+  $('vSub').textContent=E.money(t.subtotal);
+  $('vDiscRow').hidden=post||!has; $('vDisc').textContent='-'+E.money(t.discount); $('vPct').textContent=+(Number($('dVal').value)||0).toFixed(2);
+  $('vTotRow').hidden=!(post&&has); $('vTot2').textContent=E.money(t.total);
+  $('vPostDisc').hidden=!(post&&has); $('vDisc2').textContent='('+E.money(t.discount)+')';
+  $('vGrandLbl').textContent=post&&has?'Discounted Total':'Total';
+  $('vTerms').hidden=!has;
+  $('vRate').textContent=+t.rate.toFixed(3); $('vTax').textContent=E.money(t.tax); $('vTotal').textContent=E.money(t.final);
+  save();
+}
+
+function load(d){
+  $('cName').value=d.customer?.name||''; $('cA1').value=d.customer?.address1||''; $('cA2').value=d.customer?.address2||'';
+  $('pNum').value=d.projectNumber||''; $('pType').value=d.projectType||''; $('wDays').value=d.workDays||'';
+  moldTesting=(d.moldTesting===true||d.moldTesting===false)?d.moldTesting:null;
+  if(moldTesting===true)$('pType').value=MOLD_YES; if(moldTesting===false)$('pType').value=MOLD_NO;
+  if(d.taxRate!=null&&d.taxRate!=='') $('tax').value=d.taxRate;
+  sections=(d.sections||[]).map(s=>({kind:['general','wtd'].includes(s.kind)?s.kind:'room',title:s.title||'',cost:s.cost==null?'':String(s.cost),items:(s.items||[]).filter(Boolean),note:s.note||'',codes:s.codes,auto:!!s.auto,dry:!!s.dry}));
+  if(d.xact!==undefined) xactInfo=d.xact;
+  // discount as a percent (convert a dollar amount using the subtotal)
+  let dv=Number(d.discount?.value)||0;
+  if(dv>0&&d.discount?.type==='amount'){const sub=sections.reduce((a,s)=>a+(Number(s.cost)||0),0);const tot=sub*(1+(Number($('tax').value)||0)/100);dv=tot>0?Math.round(dv/tot*1e8)/1e6:0;}
+  $('dVal').value=dv;
+  sortSecs(); renderSecs(); update();
+}
+
+// work in progress survives a reload but not closing the tab, so the next person on a shared PC never sees the last customer
+function save(){ try{sessionStorage.setItem('spe-state',JSON.stringify({draft:$('draft').value,data:collect(),tpl:$('tplSel').value}));}catch(e){} }
+try{ localStorage.removeItem('spe-state'); }catch(e){}
+try{const s=JSON.parse(sessionStorage.getItem('spe-state')||'null'); if(s){$('draft').value=s.draft||''; load(s.data||{}); if(s.tpl&&s.tpl!=='custom'&&s.tpl!=='upload'&&[...$('tplSel').options].some(o=>o.value===s.tpl)){ $('tplSel').value=s.tpl; update(); }} else {renderSecs();update();}}catch(e){renderSecs();update();}
+
+['cName','cA1','cA2','pNum','pType','tax','dVal','wDays'].forEach(id=>$(id).addEventListener('input',update));
+$('draft').addEventListener('input',save);
+$('mYes').onclick=()=>setMold(true); $('mNo').onclick=()=>setMold(false);
+$('addWtd').onclick=()=>{sections.push(blankSec('wtd'));sortSecs();renderSecs();update();};
+$('addGen').onclick=()=>{sections.push(blankSec('general'));sortSecs();renderSecs();update();};
+$('addRoom').onclick=()=>{sections.push(blankSec('room'));renderSecs();update();};
+function showNewCodes(list){ const b=$('newBox'); b.textContent=''; if(!list||!list.length){b.hidden=true;return;} const h=document.createElement('div'); h.innerHTML='<b>New Xactimate code'+(list.length>1?'s':'')+'.</b> The builder has no rule for '+(list.length>1?'these':'this')+' yet, so check the bullet before sending, and tell Tyler the wording you want so it becomes a rule.'; const ul=document.createElement('ul'); ul.className='newlist'; for(const n of list){ const li=document.createElement('li'); const c=document.createElement('code'); c.textContent=n.code; li.append(n.where+': ',c,' ('+n.desc+') '+(n.bullet===null?'→ check its bullet in this section':n.bullet?'→ bullet used: "'+n.bullet+'"':'→ no bullet added (cost is still included)')); ul.append(li);} b.append(h,ul); b.hidden=false; }
+function resetJob(){ showNewCodes(null); chkState=null; $('chk').hidden=true; $('wDays').value=''; $('tplSel').value='auto'; $('dVal').value=0; $('tax').value='6.625'; moldTesting=null; ['fillMsg','dlMsg','saveMsg'].forEach(id=>{const e=$(id); if(e){e.textContent='';e.className='msg';}}); }
+$('clearBtn').onclick=()=>{resetJob();xactInfo=null;$('draft').value='';$('tax').value='6.625';load({});$('warnBox').hidden=true;$('chk').hidden=true;try{sessionStorage.removeItem('spe-state');}catch(e){}};
+
+// ---------- Fill from draft (Claude, with offline fallback) ----------
+const PROMPT = `You convert a SERVPRO self pay estimate draft into JSON. Copy wording exactly as written in the draft: do not rephrase, fix, add or drop any item. Never invent a cost; use null if a section has no cost.
+Return ONLY JSON in this shape:
+{"customer":{"name":"","address1":"street line","address2":"City, ST ZIP"},"projectNumber":"","projectType":"","sections":[{"kind":"wtd"|"general"|"room","title":"","cost":number|null,"items":["bullet text"],"note":""}],"taxRate":number|null,"discount":{"type":"percent"|"amount","value":number}}
+Mold jobs: include "moldTesting": true if the draft says testing was performed, false if it says no testing (or testing waiver), otherwise null. projectType is "Microbial Remediation" with testing and "Suspect Microbial Remediation/Specialty Cleaning" without.
+Rules: "kind" is "wtd" for a Work to Date section (title "Work to Date"); "general" for project-wide sections like General Project Items, Contents, Equipment, Labor; "room" for a room or area (Kitchen, Basement, Bedroom 1, Hallway). Keep sections in draft order. Costs are plain numbers without $ or commas. taxRate is a percent number only if the draft states one, else null. discount: use type percent when the draft gives a percent, amount when it gives dollars; value 0 if no discount. Do not include subtotal, tax or total lines as sections. "note" is any side note the draft gives for a section (like "Equipment run times assume 3 days"), else "".
+
+DRAFT:
+`;
+let sampleFn=null;
+(async()=>{ try{ sampleFn = await window.claude?.use?.('sample'); }catch(e){} })();
+
+$('fillBtn').onclick=async()=>{
+  const text=$('draft').value.trim(); const msg=$('fillMsg');
+  if(!text){msg.className='msg err';msg.textContent='Paste a draft first.';return;}
+  const btn=$('fillBtn'); btn.disabled=true; msg.className='msg';
+  let data=null;
+  if(sampleFn){
+    msg.textContent='Reading the draft…';
+    try{
+      const r=await sampleFn(PROMPT+text,{modelTier:'quick'});
+      const m=r.text.match(/\{[\s\S]*\}/); data=JSON.parse(m[0]);
+    }catch(e){ data=null; }
+  }
+  try{
+    if(!data||!Array.isArray(data.sections)){ data=E.quickParse(text); }
+    data.sections=(data.sections||[]).filter(s=>s&&typeof s==='object').map(s=>({...s,cost:(s.cost==null||s.cost==='')?'':String(s.cost).replace(/[$,\s]/g,'')}));
+    xactInfo=null; resetJob();
+    load(data);
+    const missing=data.sections.filter(s=>s.cost===''||isNaN(Number(s.cost))).length;
+    msg.className='msg ok';
+    msg.textContent=`Filled ${data.sections.length} section${data.sections.length===1?'':'s'}.`+(missing?` ${missing} missing a cost, please add it.`:' Check it over, then download.');
+  }catch(e){ msg.className='msg err'; msg.textContent='Could not read that draft: '+(e.message||e); }
+  finally{ btn.disabled=false; }
+};
+
+
+// ---------- Xactimate PDF ----------
+async function pdfText(buf){
+  const lib=window.pdfjsLib; if(!lib) throw new Error('PDF reader did not load. Check your connection and reload.');
+  const pdf=await lib.getDocument({data:buf,isEvalSupported:false}).promise;
+  try{
+  const pages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    const pg=await pdf.getPage(i); const tc=await pg.getTextContent();
+    const rows=new Map();
+    for(const it of tc.items){ if(!it.str||!it.str.trim()) continue; const y=Math.round(it.transform[5]/2.5); if(!rows.has(y)) rows.set(y,[]); rows.get(y).push({x:it.transform[4],w:it.width,s:it.str}); }
+    const lines=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,arr])=>{arr.sort((a,b)=>a.x-b.x);let out='',end=null;for(const r of arr){if(end!=null)out+=(r.x-end>12?'   ':' ');out+=r.s;end=r.x+r.w;}return out;});
+    pages.push(lines.join('\n'));
+  }
+  return pages.join('\n\n');
+  }finally{ try{ pdf.destroy(); }catch(e){} }
+}
+
+function showCheck(target,count){ chkState={target,count,extra:''}; renderCheck(); }
+function renderCheck(){
+  const {target,count,extra}=chkState||{}; const box=$('chk'); const sub=E.calc(collect(),curStyle()).subtotal;
+  if(!(target>0)){box.hidden=true;return;}
+  const ok=Math.abs(sub-target)<0.02;
+  box.hidden=false; box.className='chk '+(ok?'good':'bad');
+  box.textContent=ok?`Matches Xactimate: ${count} line items, Line Item Total ${E.money(target)} before tax.`
+    :`Check this one: sections add up to ${E.money(sub)} but the Xactimate Line Item Total is ${E.money(target)} (off by ${E.money(Math.abs(sub-target))}). Fix a cost below before downloading.`;
+  if(extra) box.textContent+=extra;
+}
+
+function genList(){ return curTpl()==='smg' ? 'smg' : 'water'; }
+function refreshGeneral(){
+  // re-derive General Project Items bullets when the template list changes (only if not hand-edited)
+  const list = genList()==='smg' ? XR.GEN_SMG : XR.GEN_WATER;
+  for(const s of sections){ if(s.kind==='general' && s.auto && Array.isArray(s.codes)){ s.items=XR.genDryWording(list.filter(([,t])=>s.codes.some(t)).map(([b])=>b), !!s.dry); } }
+}
+async function handlePdf(f){
+  const msg=$('fillMsg'); msg.className='msg';
+  if(!f) return;
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){msg.className='msg err';msg.textContent='That isn’t a PDF.';return;}
+  $('fillBtn').disabled=true;
+  try{
+    msg.className='msg';
+    msg.textContent='Reading '+f.name+'…';
+    const text=await pdfText(await f.arrayBuffer());
+    if(text.replace(/\s/g,'').length<200) throw new Error('No readable text in this PDF. Export it from Xactimate again as a PDF (not a scan).');
+    const p=XR.parseXact(text);
+    if(!p.items.length) throw new Error('No Xactimate line items found. Is this an Xactimate estimate PDF?');
+    p.address1=p.address1.replace(/\bAvenu$/,'Avenue');
+    resetJob(); msg.className='msg'; msg.textContent='Reading '+f.name+'…';
+    const built=XR.build(p,{generalList: XR.isMoldJob(p)?'smg':'water'});
+    let ans=null, claudeNote='';
+    if(sampleFn && built.sections.some(s=>s.kind==='room'||s.kind==='wtd')){
+      msg.textContent='Writing room scopes…';
+      try{ const r=await sampleFn(XR.prompt(p,built),{modelTier:'default'}); const m=r.text.match(/\{[\s\S]*\}/); if(m){ ans=JSON.parse(m[0]); XR.applyBullets(built,ans); } }
+      catch(e){ claudeNote=' Room wording uses the built-in table (Claude was unavailable).'; }
+    } else if(!sampleFn) claudeNote=' Room wording uses the built-in table.';
+    xactInfo=built.xact;
+    const mold=built.mold;
+    const data={
+      customer:built.customer, projectNumber:built.projectNumber,
+      projectType: mold ? MOLD_YES : /(GC|ODOR)\s*$/i.test(built.projectNumber||'') ? 'General Cleaning Services' : built.sew ? 'Water/Sewage Mitigation Services' : 'Water Mitigation Services',
+      moldTesting: mold ? (ans && (ans.moldTesting===true||ans.moldTesting===false) ? ans.moldTesting : null) : null,
+      sections: built.sections.map(s=>({kind:s.kind,title:s.title,cost:s.cost,items:s.items,note:s.note||'',codes:s.kind==='general'&&s.title==='General Project Items'?(s.codes||[]):undefined,auto:s.title==='General Project Items'})),
+      taxRate:6.625, discount:{type:'percent',value:Number($('dVal').value)||0}
+    };
+    // keep the code list for General so its bullets can follow the template
+    const gp=built.sections.find(s=>s.title==='General Project Items');
+    if(gp){ const d0=data.sections.find(s=>s.title==='General Project Items'); d0.dry=XR.hasDrying(p.items); d0.codes=(gp.srcItems||[]).map(it=>({sel:it.sel,cat:it.cat})); }
+    load(data);
+    msg.className='msg ok'; msg.textContent=`Filled from ${f.name}.`+claudeNote+' Check the wording, then download.';
+    showCheck(xactInfo?xactInfo.pre:0,p.items.length);
+    showNewCodes((built.newCodes||[]).map(n=>ans&&n.where!=='General Project Items'?{...n,bullet:null}:n));
+  }catch(e){ msg.className='msg err'; msg.textContent='Could not read the PDF: '+(e&&e.message||e); }
+  $('fillBtn').disabled=false; $('pdfIn').value='';
+}
+$('pdfIn').onchange=()=>handlePdf($('pdfIn').files[0]);
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handlePdf(e.dataTransfer.files[0]);});
+
+// ---------- Template choice ----------
+$('tplSel').onchange=()=>{ if($('tplSel').value==='upload') $('tplFile').click(); else update(); };
+$('tplFile').onchange=async()=>{
+  const f=$('tplFile').files[0]; if(!f){ $('tplSel').value=customTpl?'custom':'auto'; update(); return; }
+  customTpl=await f.arrayBuffer(); customName=f.name;
+  const sel=$('tplSel'); let o=sel.querySelector('option[data-c]'); if(!o){o=document.createElement('option');o.dataset.c='1';o.value='custom';sel.insertBefore(o,sel.lastElementChild);} o.textContent=f.name; sel.value='custom';
+  try{ customStyle=await E.detectStyle(customTpl.slice(0)); }catch(e){ customStyle='pre'; }
+  update();
+  $('tplFile').value='';
+};
+
+function b64buf(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
+function fname(d){
+  const n=d.customer.name.trim().split(/\s+/); const nm=n.length>1?`${n[n.length-1]}, ${n.slice(0,-1).join(' ')}`:(n[0]||'Customer');
+  // file name is just "[Job Number] Estimate"; without a job number, fall back to the customer name
+  const job=String(d.projectNumber||'').trim();
+  return (job?`${job} Estimate.docx`:`Estimate - ${nm}.docx`).replace(/[\\/:*?"<>|#&']/g,'');
+}
+let downloads=null;
+(async()=>{ try{ downloads=await window.claude?.use?.('downloads'); }catch(e){} })();
+
+$('dlBtn').onclick=async()=>{
+  const msg=$('dlMsg'), wb=$('warnBox'); msg.className='msg'; wb.hidden=true;
+  const d=collect();
+  if(!d.sections.length){msg.className='msg err';msg.textContent='Add at least one section or room first.';return;}
+  if(isMold()&&moldTesting==null){msg.className='msg err';msg.textContent='Mold job: choose whether testing was performed first.';$('moldBox').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(needsDays()&&!wDaysVal()){msg.className='msg err';msg.textContent='Enter the number of work days (1 to 99) first, in Check the details.';$('wDays').focus();$('wDays').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const btn=$('dlBtn'); btn.disabled=true; msg.textContent='Building the estimate…';
+  try{
+    const k=curTpl(); const tpl=k==='custom'&&customTpl?customTpl.slice(0):b64buf(window.TEMPLATES[k].b64);
+    const r=await E.fill(tpl,d);
+    if(r.warnings.length){wb.hidden=false;wb.textContent='Heads up: '+r.warnings.join(' ');}
+    if(!downloads){msg.className='msg err';msg.textContent='Downloads are not available in this view. Open this page on claude.ai to download.';btn.disabled=false;return;}
+    const res=await downloads.save({filename:fname(d),data:r.file});
+    msg.className='msg ok'; msg.textContent=res.status==='delivered'?'Sent.':'Downloaded. Open it in Word to review and save to the job folder.';
+  }catch(e){
+    msg.className='msg err';
+    msg.textContent=e&&e.code==='declined'?'Download cancelled.':e&&e.code==='host_unavailable'?'This app can’t save files. Open the page in a browser or on a computer.':'Could not build the file: '+(e&&e.message||e);
+  }
+  btn.disabled=false;
+};
+
+// ---------- Save to the customer's job folder (Microsoft 365 connector) ----------
+const M365='Microsoft 365';
+const OFFICES={
+  fh:{name:'Freehold',drive:'b!RP8Wmji1Fka1jXWZbwLI43VK3q99MVFKlrnUuqao4LJZcYdIZQntTq3eB8AR8SoU',parent:'01IBLPKGU4XCRWIXS63VBJV3BKC6RBUEAL',base:'https://servprofreehold.sharepoint.com/sites/CompanyFiles/Shared Documents/Public/!Mitigation Job Files/2026'},
+  nw:{name:'Northwest Bergen',drive:'b!JP8dRKXHjk-RKOFvcf_I8coQP9xSSL5Cg8Ik4yQzK3r1mG_g_nmPT60uwQieRclM',parent:'01LKJKXW2ASZJ57TORKFHKLQNLRKYGIVOV',base:'https://servprofreehold.sharepoint.com/sites/Waldwick/Shared Documents/Job Files__Waldwick Office/2026'}
+};
+// office slide switch: sets the letterhead (company block, address) and which office's 2026 folder a new job folder goes in
+function setOffice(o){ if(!OFFICES[o]) o='fh'; $(o==='nw'?'offNw':'offFh').checked=true; $('office').value=o; try{localStorage.setItem('spe-office',o);}catch(e){} }
+try{ setOffice(localStorage.getItem('spe-office')||'fh'); }catch(e){ setOffice('fh'); }
+document.querySelectorAll('input[name=off]').forEach(r=>r.onchange=()=>{ setOffice(curOffice()); try{update();}catch(e){} });
+$('office').onchange=()=>setOffice($('office').value);
+let mcp=null;
+(async()=>{ try{ mcp=await window.claude?.use?.('mcp'); }catch(e){} if(mcp){ $('saveBtn').hidden=false; } })();
+
+function nameParts(full){
+  let t=String(full||'').replace(/\s+/g,' ').trim();
+  if(/,/.test(t)){ const [l,...r]=t.split(','); return {last:l.trim(),first:r.join(',').trim()}; } // already "Last, First"
+  const n=t.split(' ').filter(x=>x&&!/^(mr|mrs|ms|dr)\.?$/i.test(x));
+  while(n.length>2&&/^(jr|sr|ii|iii|iv)\.?$/i.test(n[n.length-1])) n.pop();
+  return n.length>1?{last:n[n.length-1],first:n.slice(0,-1).join(' ')}:{last:n[0]||'',first:''};
+}
+function folderName(full){ const p=nameParts(full); return (p.first?`${p.last}, ${p.first}`:p.last).replace(/[\\/:*?"<>|#%]/g,'').trim(); }
+function mcpMsg(e){
+  const c=e&&e.code;
+  if(c==='server_not_connected') return 'Microsoft 365 isn’t connected. Add it in claude.ai Settings › Connectors, then try again.';
+  if(c==='needs_reauth') return 'Microsoft 365 needs to be reconnected in claude.ai Settings › Connectors.';
+  if(c==='selection_required') return 'Pick which Microsoft 365 connection to use when claude.ai asks, then try again.';
+  if(c==='approval_required') return 'Saving needs your approval. Try again and choose Allow when claude.ai asks.';
+  if(c==='not_in_manifest'||c==='blocked_by_policy') return 'Saving to SharePoint isn’t allowed for you on this page. Use Download instead.';
+  if(c==='held_export') return e.message||'Saving to SharePoint isn’t available here. Use Download instead.';
+  if(c==='server_unavailable'||c==='upstream_error') return 'SharePoint didn’t answer. Check the folder before trying again, the file may already be there.';
+  if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed') return 'Saving to SharePoint isn’t available in this view. Use Download instead.';
+  if(c==='tool_error') return 'SharePoint said: '+String(e.message||'error').slice(0,200);
+  return 'Could not save: '+String(e&&e.message||e).slice(0,200);
+}
+function blobToB64(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=()=>rej(r.error); r.readAsDataURL(blob); }); }
+function asList(payload){ // folder search results can arrive as an array, an object, or concatenated JSON text
+  if(payload==null) return [];
+  if(Array.isArray(payload)) return payload.flatMap(x=>asList(x));
+  if(payload&&typeof payload==='object'&&payload.id) return [payload];
+  if(payload&&typeof payload==='object') return Object.values(payload).flatMap(v=>(v&&typeof v==='object')||typeof v==='string'?asList(v):[]);
+  const s=typeof payload==='string'?payload:''; const out=[]; const re=/\{[^{}]*\}/g; let m; while((m=re.exec(s))){ try{ out.push(JSON.parse(m[0])); }catch(e){} } return out;
+}
+// list a 2026 job folder directly (SharePoint search can miss new folders or bury them under photos)
+const folderCache={};
+function resText(r){
+  if(!r) return '';
+  const parts=[];
+  if(typeof r.payload==='string') parts.push(r.payload);
+  else if(r.payload&&typeof r.payload==='object'){ if(typeof r.payload.text==='string') parts.push(r.payload.text); else if(Array.isArray(r.payload.contents)) r.payload.contents.forEach(c=>c&&c.text&&parts.push(c.text)); }
+  (r.content||[]).forEach(c=>{ if(c&&typeof c.text==='string') parts.push(c.text); else if(c&&c.resource&&typeof c.resource.text==='string') parts.push(c.resource.text); });
+  if(!parts.length&&r.structuredContent) parts.push(JSON.stringify(r.structuredContent));
+  return parts.join('\n');
+}
+async function listJobFolders(k){
+  if(folderCache[k]) return folderCache[k];
+  const o=OFFICES[k]; const out=[]; const seen=new Set();
+  for(let page=1; page<=15; page++){
+    const args={uri:`file:///${o.drive}/${o.parent}`}; if(page>1) args.startPage=page;
+    const t=resText(await mcp.callTool(M365,'read_resource',args,{cache:false}));
+    const re=/(.*?) \(folder[^)]*\) file:\/\/\/([^\/\s]+)\/(01[A-Z0-9]{32})/g; let m, n=0;
+    while((m=re.exec(t))){ const name=m[1].replace(/^[\s,]+/,'').trim(); if(name&&!seen.has(m[3])){ seen.add(m[3]); out.push({id:m[3],driveId:m[2],name,webUrl:o.base+'/'+name}); n++; } }
+    if(!n || !new RegExp('startPage:?\\s*'+(page+1)).test(t)) break;
+  }
+  folderCache[k]=out; return out;
+}
+function scoreFolder(nm,full){
+  const p=nameParts(full); const low=String(nm).toLowerCase().replace(/\s+/g,' ').trim();
+  const last=p.last.toLowerCase(), first=(p.first||'').toLowerCase();
+  if(low===folderName(full).toLowerCase()) return 3;
+  if(first && (low.startsWith(last+', '+first) || low.startsWith(last+' '+first) || low.startsWith(last+','+first))) return 2;
+  if(low.startsWith(last+',')||low.startsWith(last+' ')||low===last) return 1;
+  if(new RegExp('\\b'+last.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(low)) return 1;
+  return 0;
+}
+async function findFolders(full){
+  const p=nameParts(full); if(!p.last) return [];
+  // 1) read the 2026 job folders directly in both offices
+  const direct=[]; let listed=0;
+  for(const k of Object.keys(OFFICES)){
+    try{ const fs=await listJobFolders(k); listed+=fs.length; for(const f of fs){ const sc=scoreFolder(f.name,full); if(sc>0) direct.push({office:k,id:f.id,drive:f.driveId||OFFICES[k].drive,name:f.name,webUrl:f.webUrl,score:sc}); } }catch(e){}
+  }
+  if(direct.length){ lastSearch={term:p.last,count:listed,sample:[]}; return direct.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)); }
+  // 2) fall back to SharePoint search
+  // gather every result: the connector can return one block per folder, so read all blocks, not just the first
+  const gather=r=>{ const all=[...asList(r.payload), ...asList(r.structuredContent||null), ...((r.content||[]).flatMap(c=>c&&c.text?asList(c.text):[]))]; const seen=new Set(); return all.filter(it=>it&&it.id&&!seen.has(it.id)&&seen.add(it.id)); };
+  let items=gather(await mcp.callTool(M365,'sharepoint_folder_search',{name:p.last,limit:50},{cache:false}));
+  // second, narrower search on the exact folder name in case the last name alone returns too many folders
+  if(!items.some(it=>String(it.name||'').toLowerCase()===folderName(full).toLowerCase())){
+    try{ items=items.concat(gather(await mcp.callTool(M365,'sharepoint_folder_search',{name:folderName(full),limit:50},{cache:false}))); }catch(e){}
+  }
+  lastSearch={term:p.last,count:items.length,sample:items.slice(0,3).map(it=>String(it.webUrl||it.name||''))};
+  const out=[];
+  for(const it of items){
+    if(!it||!it.webUrl||!it.id) continue;
+    for(const [k,o] of Object.entries(OFFICES)){
+      let wu=String(it.webUrl); try{ wu=decodeURIComponent(wu); }catch(e){}
+      if(wu.startsWith(o.base+'/') && !wu.slice(o.base.length+1).replace(/\/$/,'').includes('/')){
+        const nm=String(it.name||''); const score=scoreFolder(nm,full);
+        if(score>0) out.push({office:k,id:it.id,drive:it.driveId||o.drive,name:nm,webUrl:it.webUrl,score});
+      }
+    }
+  }
+  return out.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+}
+let pending=null; // {file, filename}
+let lastSearch=null;
+function showPicker(matches,full){
+  const box=$('pickBox'); box.textContent=''; box.hidden=false;
+  const head=document.createElement('b'); head.textContent=matches.length?'Which job folder?':'No job folder found for this customer.'; box.append(head);
+  if(!matches.length&&lastSearch){ const d=document.createElement('small'); d.style.color='var(--mute)'; d.textContent=`Searched SharePoint for “${lastSearch.term}”: ${lastSearch.count} folder${lastSearch.count===1?'':'s'} came back, none in a 2026 job folder.`+(lastSearch.sample.length?' First results: '+lastSearch.sample.join(' | '):''); box.append(d); }
+  const mk=(val,title,sub,checked)=>{ const l=document.createElement('label'); const i=document.createElement('input'); i.type='radio'; i.name='jf'; i.value=val; i.checked=!!checked; const t=document.createElement('span'); t.textContent=title; const s=document.createElement('small'); s.textContent=sub; t.append(s); l.append(i,t); box.append(l); };
+  matches.slice(0,8).forEach((m,i)=>mk('m'+i,m.name,OFFICES[m.office].name+' 2026 folder',i===0));
+  const o=OFFICES[$('office').value];
+  mk('new',`Create “${folderName(full)}”`,`New folder in ${o.name} 2026 job folders`,!matches.length);
+  const row=document.createElement('div'); row.className='row2';
+  const go=document.createElement('button'); go.type='button'; go.className='btn pri'; go.textContent='Save here';
+  const cancel=document.createElement('button'); cancel.type='button'; cancel.className='btn'; cancel.textContent='Cancel';
+  cancel.onclick=()=>{ box.hidden=true; pending=null; $('saveMsg').textContent=''; };
+  go.onclick=async()=>{
+    const v=(box.querySelector('input[name=jf]:checked')||{}).value; if(!v) return;
+    go.disabled=true;
+    try{
+      let target;
+      if(v==='new'){
+        const o2=OFFICES[$('office').value];
+        $('saveMsg').className='msg'; $('saveMsg').textContent='Creating the folder…';
+        const r=await mcp.callTool(M365,'sharepoint_create_folder',{driveId:o2.drive,parentItemId:o2.parent,name:folderName(full)},{cache:false});
+        const f=asList(r.payload)[0]||r.payload||{};
+        if(!f.id) throw {code:'tool_error',message:'Folder was not created.'};
+        target={drive:f.driveId||o2.drive,id:f.id,name:f.name||folderName(full),webUrl:f.webUrl};
+      } else target=matches[+v.slice(1)];
+      box.hidden=true;
+      await upload(target,'fail');
+    }catch(e){ $('saveMsg').className='msg err'; $('saveMsg').textContent=mcpMsg(e); go.disabled=false; }
+  };
+  row.append(go,cancel); box.append(row);
+}
+async function upload(target,conflict){
+  const msg=$('saveMsg'); msg.className='msg'; msg.textContent='Saving to '+target.name+'…';
+  try{
+    const b64=await blobToB64(pending.file);
+    const r=await mcp.callTool(M365,'sharepoint_upload_file',{driveId:target.drive,parentItemId:target.id,filename:pending.filename,contentBase64:b64,conflictBehavior:conflict},{cache:false});
+    const f=asList(r.payload)[0]||r.payload||{};
+    msg.className='msg ok'; msg.textContent='Saved to '+target.name+(conflict==='replace'?' (replaced the old copy).':'.')+' ';
+    const url=f.webUrl||target.webUrl;
+    if(url&&/^https:\/\//.test(url)){ const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.textContent=f.webUrl?'Open the file':'Open the folder'; msg.append(a); }
+    pending=null;
+  }catch(e){
+    if(e&&e.code==='tool_error'&&/exist|conflict|nameAlreadyExists/i.test(String(e.message))){
+      msg.className='msg err'; msg.textContent=`“${pending.filename}” is already in ${target.name}. `;
+      const rep=document.createElement('button'); rep.type='button'; rep.className='btn'; rep.textContent='Replace it'; rep.style.marginTop='8px';
+      rep.onclick=()=>upload(target,'replace'); msg.append(rep);
+    } else { msg.className='msg err'; msg.textContent=mcpMsg(e); }
+  }
+}
+$('saveBtn').onclick=async()=>{
+  const msg=$('saveMsg'), wb=$('warnBox'); msg.className='msg'; wb.hidden=true; $('pickBox').hidden=true;
+  const d=collect();
+  if(!d.sections.length){msg.className='msg err';msg.textContent='Add at least one section or room first.';return;}
+  if(!d.customer.name){msg.className='msg err';msg.textContent='Add the customer name first, it’s how the job folder is found.';return;}
+  if(isMold()&&moldTesting==null){msg.className='msg err';msg.textContent='Mold job: choose whether testing was performed first.';$('moldBox').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(needsDays()&&!wDaysVal()){msg.className='msg err';msg.textContent='Enter the number of work days (1 to 99) first, in Check the details.';$('wDays').focus();$('wDays').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const btn=$('saveBtn'); btn.disabled=true; msg.textContent='Building the estimate…';
+  try{
+    const k=curTpl(); const tpl=k==='custom'&&customTpl?customTpl.slice(0):b64buf(window.TEMPLATES[k].b64);
+    const r=await E.fill(tpl,d);
+    if(r.warnings.length){wb.hidden=false;wb.textContent='Heads up: '+r.warnings.join(' ');}
+    pending={file:r.file,filename:fname(d)};
+    msg.textContent='Looking for the job folder…';
+    const matches=await findFolders(d.customer.name);
+    const exact=matches.filter(m=>m.score===3);
+    if(exact.length===1){ await upload(exact[0],'fail'); }
+    else { msg.textContent=''; showPicker(matches,d.customer.name); }
+  }catch(e){ msg.className='msg err'; msg.textContent=mcpMsg(e); }
+  btn.disabled=false;
+};
+}
+</script>
+</body>
+</html>

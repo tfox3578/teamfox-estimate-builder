@@ -1,0 +1,7 @@
+src/node_modules/
+src/dist/
+train/
+*.pdf
+*.docx
+!src/templates/*.docx
+__pycache__/
