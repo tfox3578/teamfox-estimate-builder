@@ -40,7 +40,13 @@ VER=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).strftime('%m%d.
 ICON=SRC/'icon'
 try:
     import cairosvg
-    for n in (512,192,180,64): cairosvg.svg2png(url=str(ICON/'icon.svg'),write_to=str(ICON/('app-icon-%d.png'%n)),output_width=n,output_height=n)
+    full=(ICON/'icon.svg').read_text()
+    # rounded corners for tabs, shortcuts and installed apps; square full-bleed copies for iPhone and maskable (the device rounds those itself)
+    rounded=full.replace('<rect width="512" height="512" fill=','<rect width="512" height="512" rx="112" fill=',1)
+    assert rounded!=full
+    for n in (512,192,64): cairosvg.svg2png(bytestring=rounded.encode(),write_to=str(ICON/('app-icon-%d.png'%n)),output_width=n,output_height=n)
+    cairosvg.svg2png(bytestring=full.encode(),write_to=str(ICON/'app-icon-180.png'),output_width=180,output_height=180)
+    cairosvg.svg2png(bytestring=full.encode(),write_to=str(ICON/'app-icon-maskable-512.png'),output_width=512,output_height=512)
 except ImportError: print('cairosvg not installed: using the committed icon PNGs')
 import base64
 s=s.replace('<head>','<head>\n<link rel="icon" type="image/png" href="data:image/png;base64,'+base64.b64encode((ICON/'app-icon-64.png').read_bytes()).decode()+'">',1)
@@ -82,10 +88,10 @@ if SITE.exists():
         'name':'Self Pay Estimate Builder','short_name':'Estimate Builder','start_url':'./','scope':'./',
         'display':'standalone','background_color':'#ffffff','theme_color':'#F26F21',
         'description':'SERVPRO Team Fox self pay estimate builder',
-        'icons':[{'src':'app-icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'app-icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'app-icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},indent=2)+'\n')
+        'icons':[{'src':'app-icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'app-icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'app-icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},indent=2)+'\n')
     (SITE/'sw.js').write_text('''// Offline support: always try the network first (so updates arrive right away), fall back to the last copy when offline.
 const CACHE='spe-%s';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.webmanifest','app-icon-192.png','app-icon-512.png','app-icon-180.png'])));});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.webmanifest','app-icon-192.png','app-icon-512.png','app-icon-180.png','app-icon-maskable-512.png'])));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET'||new URL(r.url).origin!==location.origin) return;
@@ -95,7 +101,7 @@ self.addEventListener('fetch',e=>{
 });
 ''' % BUILD)
     # app icon: drawn from src/icon/icon.svg (needs cairosvg); the PNGs are committed, so a build without cairosvg reuses them
-    for n in (512,192,180): (SITE/('app-icon-%d.png'%n)).write_bytes((ICON/('app-icon-%d.png'%n)).read_bytes())
+    for f in ('app-icon-512.png','app-icon-192.png','app-icon-180.png','app-icon-maskable-512.png'): (SITE/f).write_bytes((ICON/f).read_bytes())
     for old in ('icon-192.png','icon-512.png'):
         if (SITE/old).exists(): (SITE/old).unlink()
     print('site written to',SITE)
