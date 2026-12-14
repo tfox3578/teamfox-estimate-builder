@@ -36,6 +36,14 @@ s=s.replace('<title>Self Pay Estimate Builder</title>','<title>Self Pay Estimate
 # version badge = release date as MMDD.YYYY (e.g. 1210.2026)
 import datetime, zoneinfo
 VER=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).strftime('%m%d.%Y')
+# app icon: drawn from src/icon/icon.svg (needs cairosvg); the PNGs are committed, so a build without cairosvg reuses them
+ICON=SRC/'icon'
+try:
+    import cairosvg
+    for n in (512,192,180,64): cairosvg.svg2png(url=str(ICON/'icon.svg'),write_to=str(ICON/('app-icon-%d.png'%n)),output_width=n,output_height=n)
+except ImportError: print('cairosvg not installed: using the committed icon PNGs')
+import base64
+s=s.replace('<head>','<head>\n<link rel="icon" type="image/png" href="data:image/png;base64,'+base64.b64encode((ICON/'app-icon-64.png').read_bytes()).decode()+'">',1)
 # build code: 6 letters/numbers from a hash of the page contents, so any change gives a new code
 import hashlib
 h=int(hashlib.sha256(re.sub(r'<pre id="clogText">.*?</pre>','',re.sub(r'<button type="button" class="ver" id="ver"[^>]*>.*?</button>','',s,flags=re.S),flags=re.S).encode()).hexdigest(),16)
@@ -62,8 +70,7 @@ if SITE.exists():
     head_add=('<meta name="robots" content="noindex, nofollow">\n'
               '<link rel="manifest" href="manifest.webmanifest">\n'
               '<meta name="theme-color" content="#F26F21">\n'
-              '<link rel="icon" href="icon-192.png">\n'
-              '<link rel="apple-touch-icon" href="icon-192.png">')
+              '<link rel="apple-touch-icon" href="app-icon-180.png">')
     site=s.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+head_add,1)
     assert 'noindex' in site
     (SITE/'index.html').write_text(site)
@@ -75,10 +82,10 @@ if SITE.exists():
         'name':'Self Pay Estimate Builder','short_name':'Estimate Builder','start_url':'./','scope':'./',
         'display':'standalone','background_color':'#ffffff','theme_color':'#F26F21',
         'description':'SERVPRO Team Fox self pay estimate builder',
-        'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any maskable'}]},indent=2)+'\n')
+        'icons':[{'src':'app-icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'app-icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'app-icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},indent=2)+'\n')
     (SITE/'sw.js').write_text('''// Offline support: always try the network first (so updates arrive right away), fall back to the last copy when offline.
 const CACHE='spe-%s';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'])));});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.webmanifest','app-icon-192.png','app-icon-512.png','app-icon-180.png'])));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET'||new URL(r.url).origin!==location.origin) return;
@@ -87,16 +94,9 @@ self.addEventListener('fetch',e=>{
     .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));
 });
 ''' % BUILD)
-    if not (SITE/'icon-512.png').exists():
-        from PIL import Image, ImageDraw, ImageFont
-        for n in (192,512):
-            im=Image.new('RGB',(n,n),'#F26F21'); d=ImageDraw.Draw(im)
-            # simple original icon: white document with lines and a dollar sign
-            m=n*0.22; d.rounded_rectangle([m,n*0.14,n-m,n*0.86],radius=n*0.05,fill='white')
-            for i in range(3): y=n*(0.30+0.09*i); d.rounded_rectangle([n*0.31,y,n*0.69,y+n*0.035],radius=n*0.015,fill='#F26F21')
-            try: f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',int(n*0.22))
-            except Exception: f=ImageFont.load_default()
-            d.text((n/2,n*0.68),'$',fill='#F26F21',font=f,anchor='mm')
-            im.save(SITE/('icon-%d.png'%n))
+    # app icon: drawn from src/icon/icon.svg (needs cairosvg); the PNGs are committed, so a build without cairosvg reuses them
+    for n in (512,192,180): (SITE/('app-icon-%d.png'%n)).write_bytes((ICON/('app-icon-%d.png'%n)).read_bytes())
+    for old in ('icon-192.png','icon-512.png'):
+        if (SITE/old).exists(): (SITE/old).unlink()
     print('site written to',SITE)
 print(out, len(s)//1024, 'KB', VER, BUILD)

@@ -5,6 +5,12 @@ How to read the version: "Version MMDD.YYYY" is the release date. "Build" is a 6
 In the builder, click the version at the top right to see this list.
 
 ============================================================
+Version 1213.2026 · Build LWLA6V   (released 12/13/2026)
+============================================================
+New
+- New app icon: an orange tile with a white estimate page, bullet lines and a dollar badge. It shows on the browser tab, the desktop or home screen shortcut, and the installed app.
+
+============================================================
 Version 1211.2026 · Build NX7QMD   (released 12/11/2026, update 4)
 ============================================================
 New

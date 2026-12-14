@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Self Pay Estimate Builder app icon. Full-bleed so phones and Windows can crop it to their own shape. -->
+  <rect width="512" height="512" fill="#F26F21"/>
+  <!-- estimate page with a folded corner -->
+  <path d="M150 108 H300 L356 164 V392 Q356 404 344 404 H162 Q150 404 150 392 Z" fill="#000" opacity="0.14" transform="translate(6 8)"/>
+  <path d="M150 108 H300 L356 164 V392 Q356 404 344 404 H162 Q150 404 150 392 Z" fill="#fff"/>
+  <path d="M300 108 V152 Q300 164 312 164 H356 Z" fill="#FAD3BC"/>
+  <!-- header bar -->
+  <rect x="176" y="140" width="96" height="16" rx="8" fill="#333E48"/>
+  <!-- bullet lines -->
+  <g fill="#F26F21"><circle cx="186" cy="204" r="9"/><circle cx="186" cy="246" r="9"/><circle cx="186" cy="288" r="9"/></g>
+  <g fill="#B8C0C7"><rect x="206" y="197" width="120" height="14" rx="7"/><rect x="206" y="239" width="104" height="14" rx="7"/><rect x="206" y="281" width="84" height="14" rx="7"/></g>
+  <!-- total badge -->
+  <circle cx="340" cy="366" r="68" fill="#333E48" stroke="#F26F21" stroke-width="10"/>
+  <text x="340" y="368" font-family="DejaVu Sans" font-weight="bold" font-size="92" fill="#fff" text-anchor="middle" dominant-baseline="central">$</text>
+</svg>
