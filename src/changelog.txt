@@ -5,6 +5,11 @@ How to read the version: "Version MMDD.YYYY" is the release date. "Build" is a 6
 In the builder, click the version at the top right to see this list.
 
 ============================================================
+Version 1213.2026 · Build VVEJQP   (released 12/13/2026, update 2)
+============================================================
+- App icon now uses the SERVPRO Brand Identity Guide colors: SERVPRO Green 6CC24A tile, SERVPRO Orange FF6720 bullets and badge ring, Storm Blue 333F48 header and dollar badge, Smoke Gray C7C9C7 lines.
+
+============================================================
 Version 1213.2026 · Build LWLA6V   (released 12/13/2026)
 ============================================================
 New
