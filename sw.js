@@ -1,5 +1,5 @@
 // Offline support: always try the network first (so updates arrive right away), fall back to the last copy when offline.
-const CACHE='spe-2QR6Q6';
+const CACHE='spe-8HJU5X';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.webmanifest','app-icon-192.png','app-icon-512.png','app-icon-180.png','app-icon-maskable-512.png'])));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{

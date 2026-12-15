@@ -5,6 +5,11 @@ How to read the version: "Version MMDD.YYYY" is the release date. "Build" is a 6
 In the builder, click the version at the top right to see this list.
 
 ============================================================
+Version 1215.2026 · Build 8HJU5X   (released 12/15/2026, update 2)
+============================================================
+- Bullet rules: tear out toe kick is "Remove affected cabinet toe kick" (detach and reset of cabinets is unchanged). WTRFCWL is "Remove affected floating floor" and sits with the other floor removal, right above cleaning.
+
+============================================================
 Version 1215.2026 · Build 2QR6Q6   (released 12/15/2026)
 ============================================================
 - Notes can have line breaks: the note box under each section is now a multi-line box. Press Enter for a new line and leave an empty line to space notes apart. Each line prints as its own line in the right column of the estimate, and empty lines stay as blank space.
