@@ -10,7 +10,7 @@ Owner: Tyler Fox, Operations Manager, SERVPRO Team Fox. He describes changes in 
 
 ## Release steps
 1. `cd src && npm ci` (first time only)
-2. Edit `src/app/*`, then run the tests: `node tests/rtest4.js` (must print `mismatches 0`), `node tests/t16.js`, `t15.js`, `t13.js`, and the Playwright tests `python3 tests/test4.py`, `test7.py`, `test8.py`, `test9.py` (new code flag).
+2. Edit `src/app/*`, then run the tests: `node tests/rtest4.js` (must print `mismatches 0`), `node tests/t16.js`, `t15.js`, `t13.js`, and the Playwright tests `python3 tests/test4.py`, `test7.py`, `test8.py`, `test9.py` (new code flag), `test10.py` (multi-line notes).
 3. Add a changelog entry, run `python3 build.py`, then put the printed build code into the entry and run it again. The build code ignores the changelog text.
 4. Commit and push to `main`. GitHub Pages publishes in about 2 minutes. Open copies show an "update available" bar.
 5. Also update "Self Pay Estimate Builder Changelog.txt" in Tyler's Work Folder on SharePoint (Company Files > Public > Tyler's Work Folder).

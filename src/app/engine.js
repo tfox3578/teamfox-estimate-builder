@@ -278,7 +278,9 @@
         if (cells[1]) {
           let right = cells[1].x;
           const rps = children(right, 'w:p', 0);
-          right = right.slice(0, rps[0].s) + setParaText(rps[0].x, note ? String(note).trim() : '') + right.slice(rps[rps.length - 1].e);
+          // one paragraph per line of the note; an empty line leaves a blank line between notes
+          const lines = note ? String(note).replace(/\r/g, '').trim().split('\n').map(l => l.trim()) : [''];
+          right = right.slice(0, rps[0].s) + lines.map(l => setParaText(rps[0].x, l)).join('') + right.slice(rps[rps.length - 1].e);
           out += x.slice(cells[0].e, cells[1].s) + right + x.slice(cells[1].e);
         } else out += x.slice(cells[0].e);
         return out;

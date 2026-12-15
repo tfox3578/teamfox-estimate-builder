@@ -153,7 +153,8 @@ textarea{resize:vertical}
 <style>
 .sec{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;background:light-dark(#fafbfc,#1a2025)}
 .sec.room{border-left:5px solid var(--slate)}.sec.general{border-left:5px solid var(--org)}.sec.wtd{border-left:5px solid #2e7d32}
-.sec .note{margin-top:8px;font-size:15px;min-height:40px}
+.sec .note{margin-top:8px;font-size:15px;min-height:40px;width:100%;box-sizing:border-box;resize:vertical;font-family:inherit;line-height:1.4;overflow:hidden}
+.nt{white-space:pre-wrap}
 .tb td.nt{font-size:12.5px;color:#444;text-align:left!important;white-space:normal!important}
 .sech{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:end}
 .sec select{max-width:150px}
@@ -292,8 +293,8 @@ function renderSecs(){
     h.append(t,c);
     const ta=document.createElement('textarea'); ta.placeholder='One bullet per line'; ta.setAttribute('aria-label','Bullet items'); ta.value=(s.items||[]).join('\n');
     ta.oninput=()=>{s.auto=false;s.items=ta.value.split('\n').map(x=>x.replace(/^\s*[-•*·–]\s*/,'').trim()).filter(Boolean);update();};
-    const nt=document.createElement('input'); nt.className='note'; nt.placeholder='Note for the right column (optional)'; nt.setAttribute('aria-label','Note'); nt.value=s.note||'';
-    nt.oninput=()=>{s.note=nt.value;update();};
+    const nt=document.createElement('textarea'); nt.className='note'; nt.rows=2; nt.placeholder='Note for the right column (optional). Press Enter for a new line; leave an empty line to space notes apart.'; nt.setAttribute('aria-label','Note'); nt.value=s.note||'';
+    const grow=()=>{nt.style.height='auto';nt.style.height=nt.scrollHeight+2+'px';}; nt.oninput=()=>{s.note=nt.value;grow();update();}; requestAnimationFrame(grow);
     d.append(top,h,ta,nt); box.append(d);
   });
 }
