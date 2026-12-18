@@ -458,6 +458,7 @@
   }
 
   // Lightweight offline parser for a typed draft (used when Claude is not available)
+  const HVAC_NOTE = 'Price is per HVAC system.'; // default note on any HVAC / duct cleaning section
   function quickParse(text) {
     const data = { customer: {}, projectNumber: '', projectType: '', sections: [], taxRate: 6.625, discount: { type: 'amount', value: 0 } };
     const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -482,6 +483,7 @@
         const wtd = /work\s*to\s*date/i.test(title);
         const general = !wtd && /general|project items/i.test(title) && !inRooms;
         cur = { title, cost: a, items: [], kind: wtd ? 'wtd' : general ? 'general' : 'room' };
+        if (/hvac|duct/i.test(title)) cur.note = HVAC_NOTE;
         if (!general && !wtd) inRooms = true;
         data.sections.push(cur); continue;
       }

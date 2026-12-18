@@ -245,7 +245,7 @@
     const smgList = opts.generalList ? opts.generalList === 'smg' : false;
     const gen = { kind: 'general', title: 'General Project Items', cost: 0, items: [], codes: [] };
     const asb = { kind: 'general', title: 'Asbestos Testing', cost: 0, items: [], note: ASB_TEXT };
-    const hvac = { kind: 'general', title: 'HVAC & Duct Cleaning', cost: 0, items: [] };
+    const hvac = { kind: 'general', title: 'HVAC & Duct Cleaning', cost: 0, items: [], note: 'Price is per HVAC system.' };
     const wtd = { kind: 'wtd', title: 'Work to Date', cost: 0, items: [], src: [] };
     const rooms = new Map();
     const genItems = [];
