@@ -122,6 +122,7 @@
     phone: '201-236-2400',
     email: 'officeNW@servproteamfox.com',
     iicrc: 'SERVPRO of NW Bergen',
+    cardFee: '2.5%',
     njHic: 'NJ HIC# 13VH13269900',
     nyHic: 'NY HIC# H-24-250',
   };
@@ -134,6 +135,8 @@
     rt('732-431-4440', NW.phone);
     rt('office@servproteamfox.com', NW.email);
     doc = doc.split('SERVPRO of Freehold/Middletown/Jersey City &amp; Bayonne').join(NW.iicrc);
+    // credit card fee: 2.5% at the north office, 3% at Freehold (the templates)
+    doc = doc.split('will include a 3% fee for credit card charges').join('will include a ' + NW.cardFee + ' fee for credit card charges');
     // licenses: north office shows only its NJ HIC and NY HIC
     doc = doc.split('NJ HIC# 13VH09154600').join(NW.njHic);
     rt('NY HIC# 2104368-DCA', NW.nyHic);

@@ -5,6 +5,11 @@ How to read the version: "Version MMDD.YYYY" is the release date. "Build" is a 6
 In the builder, click the version at the top right to see this list.
 
 ============================================================
+Version 1230.2026 · Build 3KWKRL   (released 12/30/2026)
+============================================================
+- North office: the credit card line now says the balance charge "will include a 2.5% fee for credit card charges". Freehold stays 3%. This is in the Water Mitigation, Mold, HVAC and Work to Date estimates, the four that have this line.
+
+============================================================
 Version 1230.2026 · Build UK2739   (released 12/30/2026)
 ============================================================
 - Contract language: the credit card line now says the balance charge "will include a 3% fee for credit card charges" (was "may include"). Changed in the Water Mitigation, Mold, HVAC and Work to Date templates, the four that have this line.
